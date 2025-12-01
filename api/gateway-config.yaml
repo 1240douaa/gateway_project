@@ -1,0 +1,28 @@
+services:
+  students_service:
+    name: Students Service
+    url: http://localhost:8081/api/students
+    description: Gestion des étudiants
+
+  courses_service:
+    name: Courses Service
+    url: http://localhost:8000/api/courses
+    description: Gestion des cours
+
+  studentcourses_service:
+    name: StudentCourse Service
+    url: http://localhost:8000/api/studentcourses
+    description: Lien entre étudiants et cours
+
+  graphql_service:
+    name: GraphQL Service
+    url: http://localhost:8004/graphql/
+    description: Point central GraphQL
+
+  ai_service:
+    name: AI Service
+    url: http://localhost:8003/api/ai
+    endpoints:
+      translate: /translate/
+      summarize: /summarize/
+    description: Traduction et résumé
