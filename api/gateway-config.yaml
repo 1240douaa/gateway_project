@@ -13,16 +13,12 @@ services:
     name: StudentCourse Service
     url: http://localhost:8000/api/studentcourses
     description: Lien entre étudiants et cours
+    ai_translate:
+    name: AI Translation Service
+    url: http://localhost:8000/api/ai/translate
+    description: Service de traduction EN->FR
 
-  graphql_service:
-    name: GraphQL Service
-    url: http://localhost:8004/graphql/
-    description: Point central GraphQL
-
-  ai_service:
-    name: AI Service
-    url: http://localhost:8003/api/ai
-    endpoints:
-      translate: /translate/
-      summarize: /summarize/
-    description: Traduction et résumé
+  ai_summarize:
+    name: AI Summarization Service
+    url: http://localhost:8000/api/ai/summarize
+    description: Service de résumé de texte

@@ -14,7 +14,10 @@ def get_services(request):
     return JsonResponse(config.get("services", {}))
 
 
-@require_GET
+# GARDEZ tout le reste (get_services, proxy_graphql, graphql_no_csrf)
+# REMPLACEZ SEULEMENT la fonction proxy_service par celle-ci :
+
+@csrf_exempt  # ⬅️ AJOUT : Important pour supporter POST
 def proxy_service(request, service_name):
     yaml_path = os.path.join(os.path.dirname(__file__), "gateway-config.yaml")
     with open(yaml_path, "r", encoding="utf-8") as f:
@@ -25,9 +28,29 @@ def proxy_service(request, service_name):
         return HttpResponse("Service not found", status=404)
 
     service_url = services[service_name]["url"]
-    response = requests.get(service_url)
-    return JsonResponse(response.json(), safe=False)
-
+    
+    # ⬇️ AJOUT : Support GET et POST
+    try:
+        if request.method == "GET":
+            response = requests.get(service_url, timeout=10)
+            return JsonResponse(response.json(), safe=False)
+        
+        elif request.method == "POST":
+            import json
+            body = json.loads(request.body.decode("utf-8"))
+            response = requests.post(
+                service_url,
+                json=body,
+                headers={"Content-Type": "application/json"},
+                timeout=30
+            )
+            return JsonResponse(response.json(), safe=False)
+        
+        else:
+            return HttpResponse(f"Method {request.method} not allowed", status=405)
+            
+    except Exception as e:
+        return JsonResponse({"error": str(e)}, status=500)
 
 # -----------------------------------------------------------
 # 🔥 LE PROXY GRAPHQL – AVEC CSRF EXEMPT OBLIGATOIRE
